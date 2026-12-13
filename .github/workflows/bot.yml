@@ -24,5 +24,9 @@ jobs:
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           CHAT_ID: ${{ secrets.CHAT_ID }}
-          RSS_URL: ${{ vars.RSS_URL }}
+          RSS_URL_1: ${{ vars.RSS_URL_1 }}
+          RSS_URL_2: ${{ vars.RSS_URL_2 }}
+          RSS_URL_3: ${{ vars.RSS_URL_3 }}
+          RSS_URL_4: ${{ vars.RSS_URL_4 }}
+          RSS_URL_5: ${{ vars.RSS_URL_5 }}
         run: python main.py
