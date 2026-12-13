@@ -3,10 +3,16 @@ import requests
 import os
 import json
 
-# GitHub Secrets ကနေ ဖတ်မယ်
+# GitHub Secrets နဲ့ Variables ကနေ ဖတ်မယ်
 BOT_TOKEN = os.environ.get("BOT_TOKEN")
 CHAT_ID = os.environ.get("CHAT_ID")
-RSS_URL = os.environ.get("RSS_URL")
+
+# သတင်းရင်းမြစ် ၅ ခုအထိ ထည့်လို့ရအောင် နေရာချထားတယ်
+RSS_URL_1 = os.environ.get("RSS_URL_1")
+RSS_URL_2 = os.environ.get("RSS_URL_2")
+RSS_URL_3 = os.environ.get("RSS_URL_3")
+RSS_URL_4 = os.environ.get("RSS_URL_4")
+RSS_URL_5 = os.environ.get("RSS_URL_5")
 
 # ပို့ပြီးသား သတင်းတွေကို မှတ်ထားမယ့် ဖိုင်
 STATE_FILE = "last_sent.json"
@@ -28,21 +34,38 @@ def send_telegram(text):
 
 def main():
     state = load_state()
-    feed = feedparser.parse(RSS_URL)
     
-    if not feed.entries:
-        print("RSS မှာ သတင်း မရှိပါ")
-        return
+    # ဒီနေရာမှာ ရှာထားတဲ့ သတင်းရင်းမြစ်တွေကို ထည့်ပါ
+    rss_urls = [RSS_URL_1, RSS_URL_2, RSS_URL_3, RSS_URL_4, RSS_URL_5]
+    
+    for url in rss_urls:
+        if not url:
+            continue
+            
+        feed = feedparser.parse(url)
+        
+        if not feed.entries:
+            print(f"RSS မှာ သတင်း မရှိပါ: {url}")
+            continue
 
-    # အသစ်ဆုံး သတင်း ၅ ခုလောက်ကို စစ်မယ်
-    for entry in reversed(feed.entries[:5]):
-        link = entry.link
-        if link not in state["sent_links"]:
-            title = entry.title
-            message = f"📰 <b>{title}</b>\n\n{link}"
-            send_telegram(message)
-            state["sent_links"].append(link)
-            print(f"ပို့ပြီး: {title}")
+        # အသစ်ဆုံး သတင်း ၅ ခုလောက်ကို စစ်မယ်
+        for entry in reversed(feed.entries[:5]):
+            link = entry.link
+            if link not in state["sent_links"]:
+                title = entry.title
+                
+                # ==========================================
+                # စာပို့တဲ့ ပုံစံကို ဒီနေရာမှာ ပြင်ထားတယ်
+                # ==========================================
+                message = (
+                    f"🔔 <b>သတင်းအသစ်</b> 🔔\n\n"
+                    f"📌 <b>{title}</b>\n\n"
+                    f"🔗 <a href='{link}'>ဒီနေရာကို နှိပ်ပြီး ကြည့်ပါ</a>"
+                )
+                
+                send_telegram(message)
+                state["sent_links"].append(link)
+                print(f"ပို့ပြီး: {title}")
     
     # မှတ်ဉာဏ် မပြည့်အောင် ရှေးအကျဆုံး ၁၀၀ ကို ပြန်ဖျက်မယ်
     if len(state["sent_links"]) > 100:
