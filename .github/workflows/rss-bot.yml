@@ -1,0 +1,29 @@
+name: RSS to Telegram Bot
+
+on:
+  schedule:
+    # စံတော်ချိန် (UTC) အတိုင်း ၁၀ မိနစ်တစ်ခါ
+    - cron: '*/10 * * * *'
+  workflow_dispatch: # ကိုယ်တိုင် စမ်းသပ်ဖို့ ခလုတ်နှိပ်လို့ရအောင်
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: pip install feedparser requests
+
+      - name: Run script
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+          RSS_URL: ${{ vars.RSS_URL }}
+        run: python main.py
